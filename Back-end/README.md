@@ -24,8 +24,8 @@ O servidor inicia em `http://localhost:3333`. O banco utilizado é o MySQL
 `comercioos`, em `127.0.0.1:3306`. Antes de executar os comandos, substitua
 `SUA_SENHA` no arquivo `.env` pela senha local do usuário `root`.
 
-O schema atual cobre comércio, usuários, clientes, produtos, estoque, vendas,
-itens de venda, pagamentos e despesas. O módulo fiscal e a tabela
+O schema atual cobre comércio, usuários, clientes, produtos, estoque, vendas
+itens de venda e pagamentos. O módulo fiscal e a tabela
 `centro_fiscal` não fazem parte desta versão.
 
 ## Endpoints
@@ -119,8 +119,8 @@ e-mail. Para essa etapa, configure o webhook de recuperação ou um provedor de
 e-mail transacional.
 
 Excluir a conta em `DELETE /api/auth/account` exclui o comércio por cascata,
-incluindo usuários, clientes, produtos, movimentos, vendas, itens de venda,
-pagamentos e despesas.
+incluindo usuários, clientes, produtos, movimentos, vendas, itens de venda e
+pagamentos.
 O logout apenas remove o token do navegador e não apaga dados.
 
 Os identificadores são `cuid()` e não são sequenciais. Eles não devem ser

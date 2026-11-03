@@ -43,7 +43,6 @@ model Store {
   movements   StockMovement[]
   sales       Sale[]
   payments    Payment[]
-  expenses    Expense[]
 }
 
 model User {
@@ -65,8 +64,6 @@ model User {
   createdProducts Product[]            @relation("ProductCreatedBy")
   stockMovements  StockMovement[]
   sales           Sale[]
-  expenses        Expense[]
-
 }
 
 model PasswordResetToken {
@@ -233,30 +230,4 @@ model Payment {
 
   @@index([storeId, createdAt])
   @@index([saleId])
-}
-
-enum ExpenseStatus {
-  PENDING
-  PAID
-  CANCELLED
-}
-
-model Expense {
-  id          String        @id @default(cuid())
-  description String
-  category    String
-  amount      Float
-  dueDate     DateTime?
-  paidAt      DateTime?
-  status      ExpenseStatus @default(PENDING)
-  notes       String?
-  storeId     String
-  store       Store         @relation(fields: [storeId], references: [id], onDelete: Cascade)
-  userId      String
-  user        User          @relation(fields: [userId], references: [id], onDelete: Cascade)
-  createdAt   DateTime      @default(now())
-  updatedAt   DateTime      @updatedAt
-
-  @@index([storeId, status])
-  @@index([storeId, dueDate])
 }

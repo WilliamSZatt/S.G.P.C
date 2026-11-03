@@ -11,13 +11,13 @@ const fmt = (v: number) => v.toLocaleString('pt-BR', { style: 'currency', curren
 interface ChartPoint { month: string; revenue: number; profit: number }
 type DashboardData = {
   revenue: number; revenueChange: number; profit: number; profitChange: number;
-  expenses: number; expensesChange: number; avgTicket: number; avgTicketChange: number;
+  avgTicket: number; avgTicketChange: number;
   chart: ChartPoint[];
   paymentBreakdown: Record<string, number>;
   recentSales: Array<{ id: string; client: string; total: number; payment: string; status: string; date: string }>;
   criticalProducts: Array<{ status: string; quantity: number; minStock: number; name: string; sku: string }>;
 };
-const EMPTY_DATA: DashboardData = { revenue: 0, revenueChange: 0, profit: 0, profitChange: 0, expenses: 0, expensesChange: 0, avgTicket: 0, avgTicketChange: 0, chart: [], paymentBreakdown: {}, recentSales: [], criticalProducts: [] };
+const EMPTY_DATA: DashboardData = { revenue: 0, revenueChange: 0, profit: 0, profitChange: 0, avgTicket: 0, avgTicketChange: 0, chart: [], paymentBreakdown: {}, recentSales: [], criticalProducts: [] };
 
 const paymentLabels: Record<string, string> = { CASH: 'Dinheiro', PIX: 'PIX', CREDIT: 'Crédito', DEBIT: 'Débito' };
 const paymentColors: Record<string, string> = { CASH: '#4F8B69', PIX: '#4D7CA8', CREDIT: '#E8753D', DEBIT: '#8B6FA8' };
@@ -79,7 +79,7 @@ export default function Dashboard() {
 
   const kpis = [
     { label: 'Receita total', value: fmt(data.revenue), change: data.revenueChange, icon: '💰', color: '#4F8B69' },
-    { label: 'Lucro líquido', value: fmt(data.profit), change: data.profitChange, icon: '📈', color: '#4D7CA8' },
+    { label: 'Resultado das vendas', value: fmt(data.profit), change: data.profitChange, icon: '📈', color: '#4D7CA8' },
     { label: 'Ticket médio', value: fmt(data.avgTicket), change: data.avgTicketChange, icon: '🧾', color: '#E8753D' },
   ];
 
