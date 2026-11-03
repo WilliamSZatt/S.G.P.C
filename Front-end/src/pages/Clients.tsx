@@ -9,8 +9,9 @@ const fmt = (v: number) => v.toLocaleString('pt-BR', { style: 'currency', curren
 
 type ModalMode = 'new' | 'edit' | 'view' | null;
 type Client = { id: string; name: string; cpf: string | null; phone: string; email: string; totalSpent: number; lastPurchase: string; status: 'active' | 'inactive'; purchases?: unknown[] };
+type ClientForm = { name: string; cpf: string; phone: string; email: string; status: 'active' | 'inactive' };
 
-const EMPTY: Omit<Client, 'id' | 'totalSpent' | 'lastPurchase' | 'purchases'> = { name: '', cpf: '', phone: '', email: '', status: 'active' };
+const EMPTY: ClientForm = { name: '', cpf: '', phone: '', email: '', status: 'active' };
 
 export default function Clients() {
   const { showToast } = useApp();
@@ -19,7 +20,7 @@ export default function Clients() {
   const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'inactive'>('all');
   const [modal, setModal] = useState<ModalMode>(null);
   const [selectedClient, setSelectedClient] = useState<Client | null>(null);
-  const [form, setForm] = useState(EMPTY);
+  const [form, setForm] = useState<ClientForm>(EMPTY);
   const [saving, setSaving] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [confirmDeactivate, setConfirmDeactivate] = useState<string | null>(null);

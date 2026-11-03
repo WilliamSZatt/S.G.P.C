@@ -133,7 +133,7 @@ export default function Reports() {
       sale.number, sale.client?.name || 'Consumidor não informado', sale.total.toFixed(2).replace('.', ','),
       paymentLabels[sale.paymentMethod], statusLabels[sale.status], new Date(sale.createdAt).toLocaleString('pt-BR')
     ])];
-    download('relatorio-vendas.csv', rows.map(row => row.map(value => `"${value.replaceAll('"', '""')}"`).join(';')).join('\n'), 'text/csv;charset=utf-8');
+    download('relatorio-vendas.csv', rows.map(row => row.map(value => `"${value.replace(/"/g, '""')}"`).join(';')).join('\n'), 'text/csv;charset=utf-8');
   };
 
   return (

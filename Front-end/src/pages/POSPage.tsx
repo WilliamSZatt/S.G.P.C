@@ -9,7 +9,7 @@ const ESTIMATED_TAX_RATE = 0.0865;
 
 interface CartItem { product: Product; qty: number }
 interface Product { id: string; name: string; description: string; sku: string; ean?: string; category: string; price: number; quantity: number; minStock: number; status: 'active' | 'inactive' }
-interface Client { id: string; name: string; email: string; status: 'active' | 'inactive' }
+interface Client { id: string; name: string; email: string; phone: string | null; status: 'active' | 'inactive' }
 
 type PayMethod = 'dinheiro' | 'credito' | 'debito' | 'pix';
 type SaleState = 'idle' | 'loading' | 'success' | 'error-stock' | 'error-payment' | 'error-network';
@@ -447,7 +447,7 @@ export default function POSPage() {
                 {filteredClients.map(c => (
                 <button key={c.id} onClick={() => { setSelectedClient(c.id); setClientError(''); setShowClientPicker(false); }} className={`w-full text-left px-3 py-2.5 rounded-xl hover:bg-gray-50 text-sm transition-colors ${selectedClient === c.id ? 'bg-[#E8753D]/5 text-[#E8753D]' : 'text-gray-800'}`}>
                     <div className="font-medium">{c.name}</div>
-                    <div className="text-xs text-gray-400">{c.phone}</div>
+                    <div className="text-xs text-gray-400">{c.phone || 'Telefone não informado'}</div>
                   </button>
                 ))}
               </div>

@@ -15,7 +15,7 @@ type DashboardData = {
   chart: ChartPoint[];
   paymentBreakdown: Record<string, number>;
   recentSales: Array<{ id: string; client: string; total: number; payment: string; status: string; date: string }>;
-  criticalProducts: Array<{ status: string; quantity: number; minStock: number; name: string; sku: string }>;
+  criticalProducts: Array<{ id: string; status: string; quantity: number; minStock: number; name: string; sku: string }>;
 };
 const EMPTY_DATA: DashboardData = { revenue: 0, revenueChange: 0, profit: 0, profitChange: 0, avgTicket: 0, avgTicketChange: 0, chart: [], paymentBreakdown: {}, recentSales: [], criticalProducts: [] };
 
