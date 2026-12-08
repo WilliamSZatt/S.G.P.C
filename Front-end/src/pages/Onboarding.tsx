@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import axios from 'axios';
 import { useApp } from '../contexts/AppContext';
 import { Check, ChevronRight } from '../components/Icons';
 import { api } from '../lib/api';
@@ -7,7 +8,6 @@ const STEPS = [
   { title: 'Confirmar dados do comércio', desc: 'Verifique as informações do seu estabelecimento.' },
   { title: 'Confirmar administrador', desc: 'Revise os dados do responsável pelo sistema.' },
   { title: 'Cadastrar primeiro produto', desc: 'Adicione o primeiro produto ao catálogo.' },
-  { title: 'Configurar estoque inicial', desc: 'Defina as quantidades iniciais em estoque.' },
   { title: 'Conhecer o PDV', desc: 'Uma rápida visão do ponto de venda.' },
   { title: 'Concluir configuração', desc: 'Você está pronto para começar!' },
 ];
@@ -36,7 +36,7 @@ export default function Onboarding() {
   const [productName, setProductName] = useState('');
   const [productPrice, setProductPrice] = useState('');
   const [productQty, setProductQty] = useState('');
-  const [stockQty, setStockQty] = useState('');
+  const [productId, setProductId] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [store, setStore] = useState<StoreData | null>(null);
   const [user, setUser] = useState<StoreUser | null>(null);
@@ -50,7 +50,51 @@ export default function Onboarding() {
       .catch(() => showToast({ type: 'error', message: 'Não foi possível carregar os dados reais do cadastro.' }));
   }, [showToast]);
 
-  const handleNext = () => {
+  const handleNext = async () => {
+    if (step === 2) {
+      if (productName.trim().length < 2) {
+        showToast({ type: 'error', message: 'Informe o nome do produto com pelo menos 2 caracteres.' });
+        return;
+      }
+      const price = Number(productPrice);
+      const quantity = productQty.trim() ? Number(productQty) : 0;
+      if (!productPrice.trim() || !Number.isFinite(price) || price <= 0) {
+        showToast({ type: 'error', message: 'Informe um preço maior que zero.' });
+        return;
+      }
+      if (!Number.isInteger(quantity) || quantity < 0) {
+        showToast({ type: 'error', message: 'Informe uma quantidade inteira não negativa.' });
+        return;
+      }
+      setSaving(true);
+      try {
+        const payload = {
+          name: productName.trim(),
+          description: productName.trim(),
+          sku: `ONB-${crypto.randomUUID()}`,
+          category: 'Mercearia',
+          price,
+          quantity,
+          minStock: 10,
+          status: 'active',
+        };
+        const response = productId
+          ? await api.patch<{ product: { id: string } }>(`/inventory/products/${productId}`, payload)
+          : await api.post<{ product: { id: string } }>('/inventory/products', payload);
+        setProductId(response.data.product.id);
+        showToast({ type: 'success', message: 'Produto cadastrado no estoque e disponível no PDV.' });
+        setStep(s => s + 1);
+      } catch (error) {
+        const message = axios.isAxiosError(error)
+          ? error.response?.data?.message ?? 'Não foi possível cadastrar o produto.'
+          : 'Não foi possível cadastrar o produto.';
+        showToast({ type: 'error', message });
+      } finally {
+        setSaving(false);
+      }
+      return;
+    }
+
     if (step < STEPS.length - 1) {
       setSaving(true);
       setTimeout(() => { setSaving(false); setStep(s => s + 1); }, 600);
@@ -147,30 +191,15 @@ export default function Onboarding() {
             </div>
           )}
 
-          {/* Step 3 - Initial stock */}
-          {step === 3 && (
-            <div className="space-y-4">
-              <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 text-sm text-amber-700">
-                <strong>Dica:</strong> Configure um estoque mínimo para receber alertas quando o produto estiver acabando.
-              </div>
-              <div>
-                <label className="text-sm font-medium text-gray-700 block mb-1.5">Quantidade inicial em estoque</label>
-                <input type="number" value={stockQty} onChange={e => setStockQty(e.target.value)} placeholder="Ex: 50" className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#E8753D]/20 focus:border-[#E8753D]" />
-              </div>
-              <div>
-                <label className="text-sm font-medium text-gray-700 block mb-1.5">Estoque mínimo para alerta</label>
-                <input type="number" defaultValue="10" className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#E8753D]/20 focus:border-[#E8753D]" />
-              </div>
-            </div>
-          )}
-
           {/* Step 4 - PDV preview */}
-          {step === 4 && (
+          {step === 3 && (
             <div>
               <div className="bg-[#1F2926] rounded-xl p-5 text-white">
               <div className="font-display font-semibold mb-3">Vendas / PDV</div>
               <div className="bg-white/10 rounded-lg p-5 text-center text-sm opacity-80">
-                Seus produtos aparecerão aqui depois que forem cadastrados.
+                {productId
+                  ? `${productName.trim()} já está cadastrado e disponível para venda.`
+                  : 'Cadastre seu primeiro produto para disponibilizá-lo no estoque e nas vendas.'}
               </div>
               </div>
               <div className="mt-4 text-sm text-gray-500 space-y-1">
@@ -182,7 +211,7 @@ export default function Onboarding() {
           )}
 
           {/* Step 5 - Done */}
-          {step === 5 && (
+          {step === 4 && (
             <div className="text-center py-4">
               <div className="w-20 h-20 rounded-full bg-[#4F8B69]/10 flex items-center justify-center mx-auto mb-5">
                 <Check size={36} className="text-[#4F8B69]" />
@@ -200,14 +229,14 @@ export default function Onboarding() {
             </div>
           )}
 
-          {step < 5 && (
+          {step < 4 && (
             <div className="flex gap-3 mt-6">
               {step > 0 && (
                 <button onClick={() => setStep(s => s - 1)} className="px-5 py-2.5 border border-gray-200 rounded-xl text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors">
                   Voltar
                 </button>
               )}
-              {step < 4 && (
+              {step < 3 && (
                 <button onClick={() => setStep(s => s + 1)} className="text-sm text-gray-500 hover:text-gray-700 px-4">
                   Pular esta etapa
                 </button>

@@ -9,7 +9,7 @@ const productSchema = z.object({
   name: z.string().trim().min(2),
   description: z.string().trim().min(2, 'Descrição obrigatória.'),
   sku: z.string().trim().min(1),
-  ean: z.string().trim().regex(/^\d{8}(\d{5})?$/, 'EAN deve ter 8 ou 13 dígitos.'),
+  ean: z.string().trim().regex(/^\d{8}(\d{5})?$/, 'EAN deve ter 8 ou 13 dígitos.').optional(),
   category: z.string().trim().min(2),
   price: z.coerce.number().positive(),
   quantity: z.coerce.number().int().nonnegative(),
